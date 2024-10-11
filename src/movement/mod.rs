@@ -18,7 +18,7 @@ impl Movement {
 }
 
 impl HardwareModule for Movement {
-    fn tick(&mut self) {
-       self.drive.tick(); 
+    fn tick(&mut self, tick_count: u128) {
+       self.drive.tick(tick_count); 
     }
 }

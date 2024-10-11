@@ -34,9 +34,9 @@ impl Drive {
 }
 
 impl HardwareModule for Drive {
-    fn tick(&mut self) {
+    fn tick(&mut self, tick_count: u128) {
         //self.rear_motor.tick();
-        self.left_motor.tick();
+        self.left_motor.tick(tick_count);
         //self.right_motor.tick();
     }
 }

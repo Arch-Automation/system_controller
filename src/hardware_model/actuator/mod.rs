@@ -2,7 +2,8 @@ use {
     crate::{
         error::PeripheralInitError,
         pin_map::ACTUATOR_MOTOR_PIN,
-        traits::{ Tick, HardwareModule, Component },
+        traits::{ Tick, Component },
+        command::commands::ActuatorCommand,
     },
     rppal::gpio::{ OutputPin, Gpio },
 };
@@ -34,10 +35,23 @@ impl Actuator {
             })?.into_output(),
         })
     }
+
+    pub fn handle_command(
+        &mut self,
+        cmd: &ActuatorCommand
+    ) {
+        match cmd {
+            // TODO: forward and reverse modes
+            ActuatorCommand::Activate(_forward) => {
+                self.enable();
+            },
+            ActuatorCommand::Deactivate => self.disable()
+        }
+    }
 }
 
 impl Tick for Actuator {
-    fn tick(&mut self, tick_count: u128) {
+    fn tick(&mut self, _tick_count: u128) {
         
     }
 }
@@ -48,15 +62,5 @@ impl Component for Actuator {
     }
     fn disable(&mut self) {
         self.en_pin.set_low();
-    }
-}
-
-impl HardwareModule for Actuator {
-    fn handle_command(&mut self, cmd: crate::command::Command) {
-        if cmd.en {
-            self.enable();
-        } else {
-            self.disable();
-        }
     }
 }

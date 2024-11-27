@@ -1,15 +1,21 @@
-use super::{ COMMAND_QUEUE, Component };
-use crate::traits::HardwareModule;
+use super::{ COMMAND_QUEUE, Module };
 
 pub fn dispatch_next_command(hardware: &mut crate::HardwareModel) {
-    let command = COMMAND_QUEUE.lock().unwrap().pop_front();
+    let wrapper = COMMAND_QUEUE.lock().unwrap().pop_front();
 
-    match command {
-        Some(c) => {
-            match c.component {
-                Component::Motor => {
-                    hardware.actuator.handle_command(c);
+    match wrapper {
+        Some(w) => {
+            match w.module {
+
+                Module::Actuator => {
+                    let cmd =
+                        std::mem::ManuallyDrop::into_inner(
+                            unsafe{w.command.actuator}
+                        );
+
+                    hardware.actuator.handle_command(cmd.as_ref());
                 },
+
             }
         },
         None => {}

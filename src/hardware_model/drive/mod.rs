@@ -1,7 +1,7 @@
 mod motor;
 
-use motor::Motor;
-use crate::{ error::PeripheralInitError, traits::Tick };
+//use motor::Motor;
+use crate::traits::Tick;
 
 //const REAR_MOTOR_PIN: u8 = 19;
 
@@ -18,14 +18,14 @@ pub struct Drive {
 //}
 
 impl Drive {
-    pub fn new() -> Result<Self, PeripheralInitError> {
-        Ok(Self {
+    //pub fn new() -> Result<Self, PeripheralInitError> {
+    //    Ok(Self {
             //rear_motor: Motor::new(crate::pin_map::REAR_MOTOR_PIN)?,
             //rear_motor: Motor::new(REAR_MOTOR_PIN)?,
             //left_motor: Motor::new(LEFT_MOTOR_PIN)?,
             //right_motor: Motor::new(todo!())?,
-        })
-    }
+    //    })
+    //}
 
     // Use positive Y for forward, positive X for right
     //pub fn apply_drive(self, x:f32, y:f32) {

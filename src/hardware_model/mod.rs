@@ -18,6 +18,6 @@ impl HardwareModel {
 
 impl Tick for HardwareModel {
     fn tick(&mut self, tick_count: u128) {
-
+        self.actuator.tick(tick_count);
     }
 }

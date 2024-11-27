@@ -1,9 +1,11 @@
 mod command;
-mod movement;
 mod error;
+mod hardware_model;
+mod pin_map;
 mod traits;
 
-use traits::HardwareModule;
+use traits::Tick;
+use hardware_model::HardwareModel;
 use std::time::Duration;
 
 const TICK_RATE: Duration = Duration::from_millis(100);
@@ -15,30 +17,13 @@ async fn main() {
     stop_system();
 }
 
-struct HardwareModel {
-    movement: movement::Movement,
-}
-
-impl HardwareModel {
-    pub fn new() -> Result<HardwareModel, error::PeripheralInitError> {
-        Ok(HardwareModel {
-            movement: movement::Movement::new()?,
-        })
-    }
-}
-
-impl traits::HardwareModule for HardwareModel {
-    fn tick(&mut self, tick_count: u128) {
-        self.movement.tick(tick_count);
-    }
-}
 
 fn init_system() -> Result<HardwareModel, error::PeripheralInitError> {
     println!("Initializing system..");
 
     command::start_command_listener();
 
-    HardwareModel::new()
+    hardware_model::HardwareModel::new()
 }
 
 async fn run_system(hardware: &mut HardwareModel) {
@@ -47,7 +32,7 @@ async fn run_system(hardware: &mut HardwareModel) {
     loop {
         let tick_start = std::time::Instant::now();
 
-        command::dispatch();
+        command::dispatch(hardware);
 
         // assert state
 

@@ -57,7 +57,17 @@ async fn ingest_command(s: &mut UnixStream) {
                         Err(_) => return
                     }
                 },
-                //Module::Drive => {}
+                Module::Drive => {
+                    match DriveCommand::deserialize(payload) {
+                        Ok(c) => {
+                            CommandDispatchWrapper {
+                                module: Module::Drive,
+                                command: Command{drive: ManuallyDrop::new(c)}
+                            }
+                        },
+                        Err(_) => return
+                    }
+                },
 
             } // match module
         },

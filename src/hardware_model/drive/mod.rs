@@ -1,85 +1,59 @@
 mod motor;
+mod yaw_motor;
 
 use motor::Motor;
+use yaw_motor::YawMotor;
 use crate::{
     traits::Tick,
     error::PeripheralInitError,
-    pin_map::{
-        REAR_MOTOR_PIN,
-        LEFT_MOTOR_PIN,
-        RIGHT_MOTOR_PIN,
-    },
-    command::commands::{ DriveCommand, DriveVector }
+    command::commands::DriveCommand,
+    definitions::Vector2d,
 };
 
 pub struct Drive {
+    yaw_motor: YawMotor,
     rear_motor: Motor,
-    left_motor: Motor,
-    right_motor: Motor,
-    _vector: DriveVector,
+    vector: Vector2d,
 }
 
 impl Drive {
     pub fn new() -> Result<Self, PeripheralInitError> {
         Ok(Self {
-            rear_motor: Motor::new(REAR_MOTOR_PIN)?,
-            left_motor: Motor::new(LEFT_MOTOR_PIN)?,
-            right_motor: Motor::new(RIGHT_MOTOR_PIN)?,
-            _vector: DriveVector{x: 0.0, y: 0.0},
+            yaw_motor: YawMotor::new(rppal::pwm::Channel::Pwm1)?,
+            rear_motor: Motor::new(rppal::pwm::Channel::Pwm0)?,
+            vector: Vector2d{x: 0.0, y: 0.0},
         })
     }
 
     pub fn handle_command(&mut self, cmd: &DriveCommand) {
         println!("{:?}", cmd);
 
-        // check vec for sensical values
-        // conver magnitude and direction into pwm for each motor
-
-
-
+        match cmd {
+            // TODO: check vec for sensical values
+            DriveCommand::SetVector(v) => self.vector = v.to_owned()
+        }
+        // convert magnitude and direction into pwm for each motor
     }
 
-    // Use positive Y for forward, positive X for right
-    //pub fn apply_drive(self, x:f32, y:f32) {
-    //    // get vec magnitude
-    //    let mag = ((x*x) + (y*y)).sqrt();
+    fn set_forward_drive(&mut self) {
+        let magnitude = self.vector.y;
+        self.rear_motor.set_duty_cycle(magnitude);
+    }
 
-    //    // normalize
-    //    let x_norm = x / mag;
-    //    let y_norm = y / mag;
-
-    //    if x_norm > 0.0 {
-    //        // self.right_motor.disable();
-    //        // self.left_motor.enable();
-    //        // self.left_motor.set_drive_magnitude(x_norm);
-    //    } else {
-    //        // self.left_motor.disable();
-    //        // self.right_motor.enable();
-    //        // self.right_motor.set_drive_magnitude(x_norm);
-    //    }
-
-    //    if y_norm > 0.0 {
-    //        // self.front_motor.disable();
-    //        //self.rear_motor.enable();
-    //        //self.rear_motor.set_drive_magnitude(y_norm);
-    //    } else {
-    //        // front motor
-    //        // (might not have)
-    //    }
-    //}
-
-    //pub fn drive(vec: DriveVector) {
-        //// normalize vector probably
-        //// compute desired output for each motor
-        //// apply correct voltage/pwm
+    fn set_yaw_drive(&mut self) {
+        let magnitude = f32::abs(self.vector.x);
         
-    //}
+        // TODO: set left or right
+        self.yaw_motor.set_left_drive(magnitude);
+    }
 }
 
 impl Tick for Drive {
     fn tick(&mut self, tick_count: u128) {
+        self.set_forward_drive();
+        self.set_yaw_drive();
+
+        self.yaw_motor.tick(tick_count);
         self.rear_motor.tick(tick_count);
-        self.left_motor.tick(tick_count);
-        self.right_motor.tick(tick_count);
     }
 }

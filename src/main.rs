@@ -21,7 +21,6 @@ async fn main() {
     stop_system();
 }
 
-
 fn init_system() -> Result<HardwareModel, error::PeripheralInitError> {
     println!("Initializing system..");
 

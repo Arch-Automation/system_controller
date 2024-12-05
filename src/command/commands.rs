@@ -1,7 +1,8 @@
 use super::serde;
 use crate::definitions::Vector2d;
+use std::sync::Arc;
 
-#[derive(Debug)]
+#[derive(Debug, Copy, Clone)]
 pub enum ActuatorCommand {
     Idle,
     Forward,
@@ -13,11 +14,11 @@ pub enum ActuatorCommand {
 impl serde::Serde for ActuatorCommand {
     fn deserialize(
         command_payload: &[u8]
-    ) -> Result<Box<Self>, ()> {
+    ) -> Result<Arc<Self>, ()> {
         match command_payload[0] {
-            0 => Ok(Box::new(ActuatorCommand::Idle)),
-            1 => Ok(Box::new(ActuatorCommand::Forward)),
-            2 => Ok(Box::new(ActuatorCommand::Reverse)),
+            0 => Ok(Arc::new(ActuatorCommand::Idle)),
+            1 => Ok(Arc::new(ActuatorCommand::Forward)),
+            2 => Ok(Arc::new(ActuatorCommand::Reverse)),
             _ => Err(())
         }
     }
@@ -34,7 +35,7 @@ pub enum DriveCommand {
 impl serde::Serde for DriveCommand {
     fn deserialize(
         command_payload: &[u8]
-    ) -> Result<Box<Self>, ()> {
+    ) -> Result<Arc<Self>, ()> {
         let mut x_component: [u8; 4] = [0; 4];
         let mut y_component: [u8; 4] = [0; 4];
 
@@ -51,7 +52,7 @@ impl serde::Serde for DriveCommand {
         let x_component: f32 = f32::from_le_bytes(x_component);
         let y_component: f32 = f32::from_le_bytes(y_component);
 
-        Ok(Box::new(DriveCommand::SetVector(Vector2d {
+        Ok(Arc::new(DriveCommand::SetVector(Vector2d {
             x: x_component,
             y: y_component,
         })))

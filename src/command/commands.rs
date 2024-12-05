@@ -3,21 +3,21 @@ use crate::definitions::Vector2d;
 
 #[derive(Debug)]
 pub enum ActuatorCommand {
-    // 1: forward mode, 0: reverse
-    Activate(bool),
-    Deactivate,
+    Idle,
+    Forward,
+    Reverse,
 }
 
-// One byte: 0: disable, 1: forward mode, 2: reverse mode
+// One byte: 0: stop, 1: forward mode, 2: reverse mode
 // [ [] [][][][][][][][][][][] ]
 impl serde::Serde for ActuatorCommand {
     fn deserialize(
         command_payload: &[u8]
     ) -> Result<Box<Self>, ()> {
         match command_payload[0] {
-            0 => Ok(Box::new(ActuatorCommand::Deactivate)),
-            1 => Ok(Box::new(ActuatorCommand::Activate(true))),
-            2 => Ok(Box::new(ActuatorCommand::Activate(false))),
+            0 => Ok(Box::new(ActuatorCommand::Idle)),
+            1 => Ok(Box::new(ActuatorCommand::Forward)),
+            2 => Ok(Box::new(ActuatorCommand::Reverse)),
             _ => Err(())
         }
     }

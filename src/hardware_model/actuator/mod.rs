@@ -1,38 +1,69 @@
 use {
     crate::{
         error::PeripheralInitError,
-        pin_map::ACTUATOR_MOTOR_PIN,
-        traits::{ Tick, Component },
+        pin_map::{ ACTUATOR_FORWARD_PIN, ACTUATOR_REVERSE_PIN },
+        traits::Tick,
         command::commands::ActuatorCommand,
     },
     rppal::gpio::{ OutputPin, Gpio },
 };
 
-pub struct Actuator {
-    en_pin: OutputPin,
+#[derive(Debug, PartialEq, Eq, Copy, Clone)]
+enum ActuatorState {
+    Reverse,
+    Forward,
+    Idle,
+    Transition,
+}
 
+pub struct Actuator {
+    reverse_mode_pin: OutputPin,
+    forward_mode_pin: OutputPin,
+    target_state: ActuatorState,
+    state: ActuatorState,
 }
 
 impl Actuator {
     pub fn new() -> Result<Self, PeripheralInitError> {
         Ok(Self {
-            en_pin: Gpio::new().map_err(|e| {
+            reverse_mode_pin: Gpio::new().map_err(|e| {
                 PeripheralInitError{
                     message: format!(
                         "Failed to init Gpio for pin {}: {}",
-                        ACTUATOR_MOTOR_PIN,
+                        ACTUATOR_REVERSE_PIN,
                         e.to_string()
                     )
                 }
-            })?.get(ACTUATOR_MOTOR_PIN).map_err(|e| {
+            })?.get(ACTUATOR_REVERSE_PIN).map_err(|e| {
                 PeripheralInitError {
                     message: format!(
                         "Failed to get gpio pin {}: {}",
-                        ACTUATOR_MOTOR_PIN,
+                        ACTUATOR_REVERSE_PIN,
                         e.to_string()
                     )
                 }
             })?.into_output(),
+
+            forward_mode_pin: Gpio::new().map_err(|e| {
+                PeripheralInitError{
+                    message: format!(
+                        "Failed to init Gpio for pin {}: {}",
+                        ACTUATOR_FORWARD_PIN,
+                        e.to_string()
+                    )
+                }
+            })?.get(ACTUATOR_FORWARD_PIN).map_err(|e| {
+                PeripheralInitError {
+                    message: format!(
+                        "Failed to get gpio pin {}: {}",
+                        ACTUATOR_FORWARD_PIN,
+                        e.to_string()
+                    )
+                }
+            })?.into_output(),
+
+            state: ActuatorState::Idle,
+            target_state: ActuatorState::Idle,
         })
     }
 
@@ -42,25 +73,50 @@ impl Actuator {
     ) {
         match cmd {
             // TODO: forward and reverse modes
-            ActuatorCommand::Activate(_forward) => {
-                self.enable();
-            },
-            ActuatorCommand::Deactivate => self.disable()
+            ActuatorCommand::Idle => self.set_idle_state(),
+            ActuatorCommand::Forward => self.set_forward_state(),
+            ActuatorCommand::Reverse => self.set_reverse_state(),
         }
+    }
+    
+    fn set_reverse_state(&mut self) {
+        self.state = ActuatorState::Transition;
+        self.target_state = ActuatorState::Reverse;
+    }
+    fn set_forward_state(&mut self) {
+        self.state = ActuatorState::Transition;
+        self.target_state = ActuatorState::Forward;
+    }
+    fn set_idle_state(&mut self) {
+        self.state = ActuatorState::Transition;
+        self.target_state = ActuatorState::Idle;
+    }
+
+    fn stop_all(&mut self) {
+        self.reverse_mode_pin.set_low();
+        self.forward_mode_pin.set_low();
     }
 }
 
 impl Tick for Actuator {
     fn tick(&mut self, _tick_count: u128) {
-        
-    }
-}
+        if self.state == ActuatorState::Transition {
+            self.stop_all();
+        }
 
-impl Component for Actuator {
-    fn enable(&mut self) {
-        self.en_pin.set_high();
-    }
-    fn disable(&mut self) {
-        self.en_pin.set_low();
+        match self.state {
+            ActuatorState::Idle => {
+                self.stop_all();
+            },
+            ActuatorState::Forward => {
+                self.forward_mode_pin.set_high();
+                self.reverse_mode_pin.set_low();
+            },
+            ActuatorState::Reverse => {
+                self.forward_mode_pin.set_low();
+                self.reverse_mode_pin.set_high();
+            },
+            ActuatorState::Transition => self.state = self.target_state.clone(),
+        };
     }
 }

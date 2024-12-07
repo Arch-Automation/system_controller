@@ -32,7 +32,6 @@ impl Drive {
             // TODO: check vec for sensical values
             DriveCommand::SetVector(v) => self.vector = v.to_owned()
         }
-        // convert magnitude and direction into pwm for each motor
     }
 
     fn set_forward_drive(&mut self) {
@@ -41,10 +40,13 @@ impl Drive {
     }
 
     fn set_yaw_drive(&mut self) {
-        let magnitude = f32::abs(self.vector.x);
-        
-        // TODO: set left or right
-        self.yaw_motor.set_left_drive(magnitude);
+        let magnitude = self.vector.x.abs();
+
+        if self.vector.x > 0.0 {
+            self.yaw_motor.set_left_drive(magnitude);
+        } else {
+            self.yaw_motor.set_right_drive(magnitude);
+        }
     }
 }
 

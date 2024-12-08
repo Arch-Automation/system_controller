@@ -71,6 +71,13 @@ impl YawMotor {
             self.active_motor = ActiveMotor::Right;
         }
     }
+
+    #[allow(dead_code)]
+    pub fn stop(&mut self) {
+        self.left_motor.disable();
+        self.right_motor.disable();
+        self.active_motor = ActiveMotor::None;
+    }
 }
 
 impl Tick for YawMotor {

@@ -15,6 +15,14 @@ pub fn dispatch_next_command(hardware: &mut crate::HardwareModel) {
 
                     hardware.actuator.handle_command(cmd.as_ref());
                 },
+                Module::Light => {
+                    let cmd =
+                        std::mem::ManuallyDrop::into_inner(
+                            unsafe{w.command.light}
+                        );
+
+                    hardware.light.handle_command(cmd.as_ref());
+                },
                 Module::Drive => {
                     let cmd =
                         std::mem::ManuallyDrop::into_inner(

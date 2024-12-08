@@ -26,6 +26,7 @@ static DEBUG_LED: Lazy<Mutex<OutputPin>> = Lazy::new(|| {
 #[derive(Debug)]
 pub enum Module {
     Actuator,
+    Light,
     Drive,
 }
 
@@ -36,6 +37,7 @@ struct CommandDispatchWrapper {
 
 pub union Command {
     actuator: std::mem::ManuallyDrop<Arc<ActuatorCommand>>,
+    light: std::mem::ManuallyDrop<Arc<LightCommand>>,
     drive: std::mem::ManuallyDrop<Arc<DriveCommand>>,
 }
 

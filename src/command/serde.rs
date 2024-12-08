@@ -15,9 +15,11 @@ const COMMAND_BUFFER_END_BYTE: u8 = 0xF;
 pub const MODULE_IDS: Lazy<HashMap<u8, Module>> = Lazy::new(|| {
     let mut map: HashMap<u8, Module> = HashMap::new();
     const ACTUATOR_ID: u8 = 0x0;
+    const LIGHT_ID: u8 = 0x2;
     const DRIVE_ID: u8 = 0x1;
 
     map.insert(ACTUATOR_ID, Module::Actuator);
+    map.insert(LIGHT_ID, Module::Light);
     map.insert(DRIVE_ID, Module::Drive);
 
     map

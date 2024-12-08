@@ -6,10 +6,18 @@ use crate::{
     pin_map::DRIVE_YAW_SWITCH_PIN,
 };
 
+#[derive(Debug, PartialEq, Eq)]
+enum ActiveMotor {
+    Left,
+    Right,
+    None,
+}
+
 pub struct YawMotor {
     yaw_switch: OutputPin,
     left_motor: Motor,
     right_motor: Motor,
+    active_motor: ActiveMotor,
 }
 
 impl YawMotor {
@@ -34,6 +42,7 @@ impl YawMotor {
             })?.into_output(),
             left_motor: Motor::new(pwm_channel)?,
             right_motor: Motor::new(pwm_channel)?,
+            active_motor: ActiveMotor::None,
         })
     }
 
@@ -42,7 +51,12 @@ impl YawMotor {
         self.left_motor.enable();
         self.right_motor.disable();
 
-        self.left_motor.set_duty_cycle(magnitude);
+        self.left_motor.set_target_duty_cycle(magnitude);
+
+        if self.active_motor != ActiveMotor::Left {
+            self.left_motor.set_duty_cycle(0.0);
+            self.active_motor = ActiveMotor::Left;
+        }
     }
 
     pub fn set_right_drive(&mut self, magnitude: f32) {
@@ -50,7 +64,12 @@ impl YawMotor {
         self.left_motor.disable();
         self.right_motor.enable();
 
-        self.right_motor.set_duty_cycle(magnitude);
+        self.right_motor.set_target_duty_cycle(magnitude);
+
+        if self.active_motor != ActiveMotor::Right {
+            self.right_motor.set_duty_cycle(0.0);
+            self.active_motor = ActiveMotor::Right;
+        }
     }
 }
 

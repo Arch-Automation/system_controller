@@ -36,7 +36,7 @@ impl Drive {
 
     fn set_forward_drive(&mut self) {
         let magnitude = self.vector.y;
-        self.rear_motor.set_duty_cycle(magnitude);
+        self.rear_motor.set_target_duty_cycle(magnitude);
     }
 
     fn set_yaw_drive(&mut self) {

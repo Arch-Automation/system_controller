@@ -7,6 +7,7 @@ use crate::{
     traits::Tick,
     error::PeripheralInitError,
     command::commands::DriveCommand,
+    config::hardware::drive::DriveConfig,
     definitions::Vector2d,
 };
 
@@ -17,9 +18,9 @@ pub struct Drive {
 }
 
 impl Drive {
-    pub fn new() -> Result<Self, PeripheralInitError> {
+    pub fn new(config: &DriveConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
-            yaw_motor: YawMotor::new(rppal::pwm::Channel::Pwm1)?,
+            yaw_motor: YawMotor::new(rppal::pwm::Channel::Pwm1, config)?,
             rear_motor: Motor::new(rppal::pwm::Channel::Pwm0)?,
             vector: Vector2d{x: 0.0, y: 0.0},
         })

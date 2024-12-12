@@ -1,2 +1,20 @@
 [system]
 tick_rate = 10 # how many times per second to tick
+
+[commanding]
+socket = "/tmp/controller_cmd_socket"
+
+
+# Hardware model configuration
+[hardware.actuator.gpio]
+forward_pin = 5
+reverse_pin = 6
+
+[hardware.debug.gpio]
+debug_led_pin = 19
+
+[hardware.light.gpio]
+light_pin = 21
+
+[hardware.drive.gpio]
+yaw_switch_pin = 26

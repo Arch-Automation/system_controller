@@ -3,7 +3,7 @@ use rppal::{ gpio::{ Gpio, OutputPin }, pwm::Channel };
 use crate::{
     traits::{ Tick, Component },
     error::PeripheralInitError,
-    pin_map::DRIVE_YAW_SWITCH_PIN,
+    config::hardware::drive::DriveConfig,
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -21,21 +21,21 @@ pub struct YawMotor {
 }
 
 impl YawMotor {
-    pub fn new(pwm_channel: Channel) -> Result<Self, PeripheralInitError> {
+    pub fn new(pwm_channel: Channel, config: &DriveConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
             yaw_switch: Gpio::new().map_err(|e| {
                 PeripheralInitError{
                     message: format!(
                         "Failed to init Gpio for pin {}: {}",
-                        DRIVE_YAW_SWITCH_PIN,
+                        config.gpio.yaw_switch_pin,
                         e.to_string()
                     )
                 }
-            })?.get(DRIVE_YAW_SWITCH_PIN).map_err(|e| {
+            })?.get(config.gpio.yaw_switch_pin).map_err(|e| {
                 PeripheralInitError {
                     message: format!(
                         "Failed to get gpio pin {}: {}",
-                        DRIVE_YAW_SWITCH_PIN,
+                        config.gpio.yaw_switch_pin,
                         e.to_string()
                     )
                 }

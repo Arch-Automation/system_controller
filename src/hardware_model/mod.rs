@@ -2,7 +2,7 @@ mod actuator;
 mod light;
 mod drive;
 
-use crate::traits::Tick;
+use crate::{ traits::Tick, config::hardware::HardwareConfig };
 use actuator::Actuator;
 use light::Light;
 use drive::Drive;
@@ -14,11 +14,13 @@ pub struct HardwareModel {
 }
 
 impl HardwareModel {
-    pub fn new() -> Result<HardwareModel, crate::error::PeripheralInitError> {
+    pub fn new(config: &HardwareConfig)
+        -> Result<HardwareModel, crate::error::PeripheralInitError>
+    {
         Ok(HardwareModel {
-            actuator: Actuator::new()?,
-            light: Light::new()?,
-            drive: Drive::new()?,
+            actuator: Actuator::new(&config.actuator)?,
+            light: Light::new(&config.light)?,
+            drive: Drive::new(&config.drive)?,
         })
     }
 }

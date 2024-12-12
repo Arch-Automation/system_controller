@@ -1,9 +1,9 @@
 use {
     crate::{
         error::PeripheralInitError,
-        pin_map::{ ACTUATOR_FORWARD_PIN, ACTUATOR_REVERSE_PIN },
         traits::Tick,
         command::commands::ActuatorCommand,
+        config::hardware::actuator::ActuatorConfig,
     },
     rppal::gpio::{ OutputPin, Gpio },
 };
@@ -24,21 +24,21 @@ pub struct Actuator {
 }
 
 impl Actuator {
-    pub fn new() -> Result<Self, PeripheralInitError> {
+    pub fn new(config: &ActuatorConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
             reverse_mode_pin: Gpio::new().map_err(|e| {
                 PeripheralInitError{
                     message: format!(
                         "Failed to init Gpio for pin {}: {}",
-                        ACTUATOR_REVERSE_PIN,
+                        config.gpio.reverse_pin,
                         e.to_string()
                     )
                 }
-            })?.get(ACTUATOR_REVERSE_PIN).map_err(|e| {
+            })?.get(config.gpio.reverse_pin).map_err(|e| {
                 PeripheralInitError {
                     message: format!(
                         "Failed to get gpio pin {}: {}",
-                        ACTUATOR_REVERSE_PIN,
+                        config.gpio.reverse_pin,
                         e.to_string()
                     )
                 }
@@ -48,15 +48,15 @@ impl Actuator {
                 PeripheralInitError{
                     message: format!(
                         "Failed to init Gpio for pin {}: {}",
-                        ACTUATOR_FORWARD_PIN,
+                        config.gpio.forward_pin,
                         e.to_string()
                     )
                 }
-            })?.get(ACTUATOR_FORWARD_PIN).map_err(|e| {
+            })?.get(config.gpio.forward_pin).map_err(|e| {
                 PeripheralInitError {
                     message: format!(
                         "Failed to get gpio pin {}: {}",
-                        ACTUATOR_FORWARD_PIN,
+                        config.gpio.forward_pin,
                         e.to_string()
                     )
                 }

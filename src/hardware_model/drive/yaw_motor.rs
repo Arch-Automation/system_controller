@@ -40,8 +40,8 @@ impl YawMotor {
                     )
                 }
             })?.into_output(),
-            left_motor: Motor::new(pwm_channel)?,
-            right_motor: Motor::new(pwm_channel)?,
+            left_motor: Motor::new(pwm_channel, config)?,
+            right_motor: Motor::new(pwm_channel, config)?,
             active_motor: ActiveMotor::None,
         })
     }

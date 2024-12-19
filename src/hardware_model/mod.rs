@@ -24,7 +24,7 @@ impl HardwareModel {
             actuator: Actuator::new(&config.actuator)?,
             light: Light::new(&config.light)?,
             drive: Drive::new(&config.drive)?,
-            dht11: Dht11::new(&config.temperature)?,
+            dht11: Dht11::new(&config.dht11)?,
         })
     }
 }

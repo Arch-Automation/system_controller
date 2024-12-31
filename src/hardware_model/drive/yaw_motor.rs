@@ -81,7 +81,7 @@ impl YawMotor {
 }
 
 impl Tick for YawMotor {
-    fn tick(&mut self, tick_count: u128) {
+    fn tick(&mut self, tick_count: u32) {
         self.left_motor.tick(tick_count);
         self.right_motor.tick(tick_count);
     }

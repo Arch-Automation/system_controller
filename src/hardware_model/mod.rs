@@ -30,7 +30,7 @@ impl HardwareModel {
 }
 
 impl Tick for HardwareModel {
-    fn tick(&mut self, tick_count: u128) {
+    fn tick(&mut self, tick_count: u32) {
         self.actuator.tick(tick_count);
         self.light.tick(tick_count);
         self.drive.tick(tick_count);

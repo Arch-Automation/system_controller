@@ -59,7 +59,7 @@ impl Component for Motor {
 }
 
 impl Tick for Motor {
-    fn tick(&mut self, _tick_count: u128) {
+    fn tick(&mut self, _tick_count: u32) {
         if !self.enabled {
             return;
         }

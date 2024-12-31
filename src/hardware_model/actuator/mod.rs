@@ -99,7 +99,7 @@ impl Actuator {
 }
 
 impl Tick for Actuator {
-    fn tick(&mut self, _tick_count: u128) {
+    fn tick(&mut self, _tick_count: u32) {
         if self.state == ActuatorState::Transition {
             self.stop_all();
         }

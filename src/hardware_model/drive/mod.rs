@@ -52,7 +52,7 @@ impl Drive {
 }
 
 impl Tick for Drive {
-    fn tick(&mut self, tick_count: u128) {
+    fn tick(&mut self, tick_count: u32) {
         self.set_forward_drive();
         self.set_yaw_drive();
 

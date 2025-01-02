@@ -35,6 +35,30 @@ impl Drive {
         }
     }
 
+    pub fn get_direction(&self) -> Vector2d {
+        self.vector
+    }
+
+    pub fn get_rear_duty_cycle(&self) -> f32 {
+        self.rear_motor.get_current_duty_cycle()
+    }
+
+    pub fn get_rear_target_duty_cycle(&self) -> f32 {
+        self.rear_motor.get_target_duty_cycle()
+    }
+
+    pub fn get_yaw_duty_cycle(&self) -> f32 {
+        self.yaw_motor.get_current_duty_cycle()
+    }
+
+    pub fn get_yaw_target_duty_cycle(&self) -> f32 {
+        self.yaw_motor.get_target_duty_cycle()
+    }
+
+    pub fn get_active_yaw_motor(&self) -> u8 {
+        self.yaw_motor.get_active_motor()
+    }
+
     fn set_forward_drive(&mut self) {
         let magnitude = self.vector.y;
         self.rear_motor.set_target_duty_cycle(magnitude);

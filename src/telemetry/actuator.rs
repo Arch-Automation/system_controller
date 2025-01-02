@@ -1,9 +1,7 @@
-use crate::hardware_model::{
-    HardwareModel,
-};
+use crate::hardware_model::HardwareModel;
 use super::TELEMETRY_PACKET_SIZE;
 
-const SERIALIZED_BUFFER_SIZE: u8 = 3;
+const SERIALIZED_BUFFER_SIZE: u8 = 2;
 
 pub struct ActuatorTelemetry {
     pub current_state: u8,

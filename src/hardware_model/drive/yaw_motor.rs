@@ -6,7 +6,7 @@ use crate::{
     config::hardware::drive::DriveConfig,
 };
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 enum ActiveMotor {
     Left,
     Right,
@@ -70,6 +70,18 @@ impl YawMotor {
             self.right_motor.set_duty_cycle(0.0);
             self.active_motor = ActiveMotor::Right;
         }
+    }
+
+    pub fn get_active_motor(&self) -> u8 {
+        self.active_motor.clone() as u8
+    }
+
+    pub fn get_current_duty_cycle(&self) -> f32 {
+        self.left_motor.get_current_duty_cycle()
+    }
+
+    pub fn get_target_duty_cycle(&self) -> f32 {
+        self.left_motor.get_target_duty_cycle()
     }
 
     #[allow(dead_code)]

@@ -9,7 +9,7 @@ use {
 };
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
-enum ActuatorState {
+pub enum ActuatorState {
     Reverse,
     Forward,
     Idle,
@@ -77,6 +77,14 @@ impl Actuator {
             ActuatorCommand::Forward => self.set_forward_state(),
             ActuatorCommand::Reverse => self.set_reverse_state(),
         }
+    }
+
+    pub fn get_current_state(&self) -> ActuatorState {
+        self.state
+    }
+
+    pub fn get_target_state(&self) -> ActuatorState {
+        self.target_state
     }
     
     fn set_reverse_state(&mut self) {

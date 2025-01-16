@@ -1,29 +1,33 @@
-use super::Motor;
-use rppal::{ gpio::{ Gpio, OutputPin }, pwm::Channel };
+use super::MotorController;
+use rppal::{
+    gpio::{ Gpio, OutputPin },
+    pwm::{ Channel, Pwm, Polarity, }
+};
 use crate::{
-    traits::{ Tick, Component },
+    traits::Tick,
     error::PeripheralInitError,
     config::hardware::drive::DriveConfig,
 };
 
-#[derive(Debug, PartialEq, Eq, Clone)]
-enum ActiveMotor {
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum YawMotor {
     Left,
     Right,
     None,
 }
 
-pub struct YawMotor {
-    yaw_switch: OutputPin,
-    left_motor: Motor,
-    right_motor: Motor,
-    active_motor: ActiveMotor,
+pub struct YawMotorController {
+    yaw_switch_pin: OutputPin,
+    pwm_pin: Pwm,
+    target_duty_cycle: f64,
+    active_motor: YawMotor,
+    target_motor: YawMotor,
 }
 
-impl YawMotor {
+impl YawMotorController {
     pub fn new(pwm_channel: Channel, config: &DriveConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
-            yaw_switch: Gpio::new().map_err(|e| {
+            yaw_switch_pin: Gpio::new().map_err(|e| {
                 PeripheralInitError{
                     message: format!(
                         "Failed to init Gpio for pin {}: {}",
@@ -40,35 +44,51 @@ impl YawMotor {
                     )
                 }
             })?.into_output(),
-            left_motor: Motor::new(pwm_channel, config)?,
-            right_motor: Motor::new(pwm_channel, config)?,
-            active_motor: ActiveMotor::None,
+            pwm_pin: Pwm::with_frequency(
+                pwm_channel,
+                50000.0,
+                0.0,
+                Polarity::Normal,
+                true
+            ).map_err(|e| PeripheralInitError{
+                message: format!("Failed to get motor pin as pwm: {}", e)
+            })?,
+            target_duty_cycle: 0.0,
+            active_motor: YawMotor::None,
+            target_motor: YawMotor::None,
         })
     }
 
-    pub fn set_left_drive(&mut self, magnitude: f32) {
-        self.yaw_switch.set_high();
-        self.left_motor.enable();
-        self.right_motor.disable();
-
-        self.left_motor.set_target_duty_cycle(magnitude);
-
-        if self.active_motor != ActiveMotor::Left {
-            self.left_motor.set_duty_cycle(0.0);
-            self.active_motor = ActiveMotor::Left;
-        }
+    pub fn set_motor(&mut self, motor: YawMotor) {
+        self.target_motor = motor;
     }
 
-    pub fn set_right_drive(&mut self, magnitude: f32) {
-        self.yaw_switch.set_low();
-        self.left_motor.disable();
-        self.right_motor.enable();
+    fn update(&mut self) {
+        let current_dc = self.pwm_pin.duty_cycle().unwrap();
+        let mut target_dc: f64 = 0.0;
 
-        self.right_motor.set_target_duty_cycle(magnitude);
+        if self.active_motor != self.target_motor {
+            if current_dc < f64::EPSILON {
+                self.active_motor = self.target_motor;
+            }
+        } else {
+            target_dc = self.target_duty_cycle;
+        }
 
-        if self.active_motor != ActiveMotor::Right {
-            self.right_motor.set_duty_cycle(0.0);
-            self.active_motor = ActiveMotor::Right;
+        self.pwm_pin.set_duty_cycle(super::compute_new_duty_cycle(
+            current_dc, target_dc
+        )).unwrap();
+
+        match self.active_motor {
+            YawMotor::None => self.enable(false),
+            YawMotor::Left => {
+                self.enable(true);
+                self.yaw_switch_pin.set_high();
+            },
+            YawMotor::Right => {
+                self.enable(true);
+                self.yaw_switch_pin.set_low();
+            }
         }
     }
 
@@ -76,25 +96,35 @@ impl YawMotor {
         self.active_motor.clone() as u8
     }
 
-    pub fn get_current_duty_cycle(&self) -> f32 {
-        self.left_motor.get_current_duty_cycle()
+    pub fn get_current_duty_cycle(&self) -> f64 {
+        self.pwm_pin.duty_cycle().unwrap()
     }
 
-    pub fn get_target_duty_cycle(&self) -> f32 {
-        self.left_motor.get_target_duty_cycle()
-    }
-
-    #[allow(dead_code)]
-    pub fn stop(&mut self) {
-        self.left_motor.disable();
-        self.right_motor.disable();
-        self.active_motor = ActiveMotor::None;
+    pub fn get_target_duty_cycle(&self) -> f64 {
+        self.target_duty_cycle
     }
 }
 
-impl Tick for YawMotor {
-    fn tick(&mut self, tick_count: u32) {
-        self.left_motor.tick(tick_count);
-        self.right_motor.tick(tick_count);
+impl Tick for YawMotorController {
+    fn tick(&mut self, _tick_count: u32) {
+        self.update()
+    }
+}
+
+impl MotorController for YawMotorController {
+    fn set_duty_cycle(&mut self, duty_cycle: f64) {
+        self.target_duty_cycle = duty_cycle;
+    }
+
+    fn enable(&mut self, en: bool) {
+        if en {
+            self.pwm_pin.enable().unwrap();
+        } else {
+            self.pwm_pin.disable().unwrap();
+        }
+    }
+
+    fn is_enabled(&self) -> bool {
+        self.pwm_pin.is_enabled().unwrap()
     }
 }

@@ -14,13 +14,15 @@ use crate::{
     definitions::Vector2d,
 };
 
-const PWM_STEP_UP: f64 = 0.05;
-const PWM_STEP_DOWN: f64 = 0.25;
-
 pub struct Drive {
     yaw_motor: YawMotorController,
     rear_motor: RearMotorController,
     vector: Vector2d,
+}
+
+struct PwmStep {
+    up: f64,
+    down: f64,
 }
 
 impl Drive {
@@ -105,18 +107,23 @@ trait MotorController {
     fn is_enabled(&self) -> bool;
 }
 
-fn compute_new_duty_cycle(current_dc: f64, target_dc: f64) -> f64 {
+fn compute_new_duty_cycle(
+    current_dc: f64,
+    target_dc: f64,
+    step_up: f64,
+    step_down: f64
+) -> f64 {
     let delta = target_dc - current_dc;
 
     if delta > 0.0 + f64::EPSILON {
-        let dc = current_dc + PWM_STEP_UP;
+        let dc = current_dc + step_up;
         if dc > target_dc {
             target_dc
         } else {
             dc
         }
     } else if delta < 0.0 - f64::EPSILON {
-        let dc = current_dc - PWM_STEP_DOWN;
+        let dc = current_dc - step_down;
         if dc < target_dc {
             target_dc
         } else {

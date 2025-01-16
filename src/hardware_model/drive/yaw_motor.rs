@@ -1,4 +1,4 @@
-use super::MotorController;
+use super::{ MotorController, PwmStep };
 use rppal::{
     gpio::{ Gpio, OutputPin },
     pwm::{ Channel, Pwm, Polarity, }
@@ -22,6 +22,7 @@ pub struct YawMotorController {
     target_duty_cycle: f64,
     active_motor: YawMotor,
     target_motor: YawMotor,
+    pwm_step: PwmStep,
 }
 
 impl YawMotorController {
@@ -56,6 +57,7 @@ impl YawMotorController {
             target_duty_cycle: 0.0,
             active_motor: YawMotor::None,
             target_motor: YawMotor::None,
+            pwm_step: PwmStep {up: config.pwm_step_up, down: config.pwm_step_down},
         })
     }
 
@@ -76,7 +78,7 @@ impl YawMotorController {
         }
 
         self.pwm_pin.set_duty_cycle(super::compute_new_duty_cycle(
-            current_dc, target_dc
+            current_dc, target_dc, self.pwm_step.up, self.pwm_step.down
         )).unwrap();
 
         match self.active_motor {

@@ -1,4 +1,4 @@
-use super::MotorController;
+use super::{ MotorController, PwmStep };
 use rppal::pwm::{ Channel, Pwm, Polarity, };
 use crate::{
     traits::Tick,
@@ -9,10 +9,11 @@ use crate::{
 pub struct RearMotorController {
     pwm_pin: Pwm,
     target_duty_cycle: f64,
+    pwm_step: PwmStep,
 }
 
 impl RearMotorController {
-    pub fn new(pwm_channel: Channel, _config: &DriveConfig) -> Result<Self, PeripheralInitError> {
+    pub fn new(pwm_channel: Channel, config: &DriveConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
             pwm_pin: Pwm::with_frequency(
                 pwm_channel,
@@ -24,6 +25,7 @@ impl RearMotorController {
                 message: format!("Failed to get motor pin as pwm: {}", e)
             })?,
             target_duty_cycle: 0.0,
+            pwm_step: PwmStep {up: config.pwm_step_up, down: config.pwm_step_down},
         })
     }
 
@@ -37,7 +39,7 @@ impl RearMotorController {
         }
 
         self.pwm_pin.set_duty_cycle(super::compute_new_duty_cycle(
-            current_dc, self.target_duty_cycle
+            current_dc, self.target_duty_cycle, self.pwm_step.up, self.pwm_step.down
         )).unwrap();
     }
 

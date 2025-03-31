@@ -1,11 +1,6 @@
-mod yaw_motor;
-mod rear_motor;
+mod motor_controller;
 
-use yaw_motor::{
-    YawMotorController,
-    YawMotor,
-};
-use rear_motor::RearMotorController;
+use motor_controller::MotorController;
 use crate::{
     traits::Tick,
     error::PeripheralInitError,
@@ -15,21 +10,18 @@ use crate::{
 };
 
 pub struct Drive {
-    yaw_motor: YawMotorController,
-    rear_motor: RearMotorController,
+    rear_motor: MotorController,
+    right_motor: MotorController,
+    left_motor: MotorController,
     vector: Vector2d,
-}
-
-struct PwmStep {
-    up: f64,
-    down: f64,
 }
 
 impl Drive {
     pub fn new(config: &DriveConfig) -> Result<Self, PeripheralInitError> {
         Ok(Self {
-            yaw_motor: YawMotorController::new(rppal::pwm::Channel::Pwm1, config)?,
-            rear_motor: RearMotorController::new(rppal::pwm::Channel::Pwm0, config)?,
+            rear_motor: MotorController::new(config.gpio.rear_pin)?,
+            right_motor: MotorController::new(config.gpio.right_pin)?,
+            left_motor: MotorController::new(config.gpio.left_pin)?,
             vector: Vector2d{x: 0.0, y: 0.0},
         })
     }
@@ -38,7 +30,6 @@ impl Drive {
         println!("{:?}", cmd);
 
         match cmd {
-            // TODO: check vec for sensical values
             DriveCommand::SetVector(v) => {
                 self.vector.x = v.x.clamp(-1.0, 1.0);
                 self.vector.y = v.y.clamp(0.0, 1.0);
@@ -50,86 +41,38 @@ impl Drive {
         self.vector
     }
 
-    pub fn get_rear_duty_cycle(&self) -> f64 {
-        self.rear_motor.get_current_duty_cycle()
+    pub fn get_rear_state(&self) -> bool {
+        self.rear_motor.get_state()
+    }
+    pub fn get_right_state(&self) -> bool {
+        self.right_motor.get_state()
+    }
+    pub fn get_left_state(&self) -> bool {
+        self.left_motor.get_state()
     }
 
-    pub fn get_rear_target_duty_cycle(&self) -> f64 {
-        self.rear_motor.get_target_duty_cycle()
-    }
+    fn set_motor_states(&mut self) {
+        let rear_en = self.vector.y > 0.3;
+        let right_en = self.vector.x > 0.3;
+        let left_en = self.vector.x < -0.3;
 
-    pub fn get_yaw_duty_cycle(&self) -> f64 {
-        self.yaw_motor.get_current_duty_cycle()
-    }
-
-    pub fn get_yaw_target_duty_cycle(&self) -> f64 {
-        self.yaw_motor.get_target_duty_cycle()
-    }
-
-    pub fn get_active_yaw_motor(&self) -> u8 {
-        self.yaw_motor.get_active_motor()
-    }
-
-    fn set_forward_drive(&mut self) {
-        let magnitude = self.vector.y as f64;
-        self.rear_motor.set_duty_cycle(magnitude);
-    }
-
-    fn set_yaw_drive(&mut self) {
-        let mut magnitude = self.vector.x.abs() as f64;
-
-        if magnitude < f64::EPSILON {
-            magnitude = 0.0;
-            self.yaw_motor.set_motor(YawMotor::None);
-        } else if self.vector.x > 0.0 {
-            self.yaw_motor.set_motor(YawMotor::Right);
-        } else {
-            self.yaw_motor.set_motor(YawMotor::Left);
+        if right_en && left_en {
+            // this shouldn't happen and I should probably do something
+            // TODO: handle this
         }
-
-        self.yaw_motor.set_duty_cycle(magnitude);
+        
+        self.rear_motor.enable(rear_en);
+        self.right_motor.enable(right_en);
+        self.left_motor.enable(left_en);
     }
 }
 
 impl Tick for Drive {
     fn tick(&mut self, tick_count: u32) {
-        self.set_forward_drive();
-        self.set_yaw_drive();
+        self.set_motor_states();
 
-        self.yaw_motor.tick(tick_count);
         self.rear_motor.tick(tick_count);
-    }
-}
-
-trait MotorController {
-    fn set_duty_cycle(&mut self, duty_cycle: f64);
-    fn enable(&mut self, en: bool);
-    fn is_enabled(&self) -> bool;
-}
-
-fn compute_new_duty_cycle(
-    current_dc: f64,
-    target_dc: f64,
-    step_up: f64,
-    step_down: f64
-) -> f64 {
-    let delta = target_dc - current_dc;
-
-    if delta > 0.0 + f64::EPSILON {
-        let dc = current_dc + step_up;
-        if dc > target_dc {
-            target_dc
-        } else {
-            dc
-        }
-    } else if delta < 0.0 - f64::EPSILON {
-        let dc = current_dc - step_down;
-        if dc < target_dc {
-            target_dc
-        } else {
-            dc
-        }
-    } else {
-        target_dc
+        self.right_motor.tick(tick_count);
+        self.left_motor.tick(tick_count);
     }
 }

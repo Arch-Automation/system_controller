@@ -9,5 +9,7 @@ pub struct DriveConfig {
 
 #[derive(Debug, Deserialize)]
 pub struct DriveGpioConfig {
-    pub yaw_switch_pin: u8,
+    pub rear_pin: u8,
+    pub right_pin: u8,
+    pub left_pin: u8,
 }

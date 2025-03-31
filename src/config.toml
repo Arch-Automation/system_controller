@@ -30,4 +30,6 @@ pwm_step_up = 0.05
 pwm_step_down = 0.25
 
 [hardware.drive.gpio]
-yaw_switch_pin = 26
+rear_pin = 23
+right_pin = 24
+left_pin = 25

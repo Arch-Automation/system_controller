@@ -2,26 +2,22 @@ use crate::hardware_model::HardwareModel;
 use super::TELEMETRY_PACKET_SIZE;
 use crate::definitions::Vector2d;
 
-const SERIALIZED_BUFFER_SIZE: u8 = 13;
+const SERIALIZED_BUFFER_SIZE: u8 = 9;
 
 pub struct DriveTelemetry {
     pub vector: Vector2d,
-    pub rear_duty_cycle: u8,
-    pub rear_target_duty_cycle: u8,
-    pub yaw_duty_cycle: u8,
-    pub yaw_target_duty_cycle: u8,
-    pub yaw_active_motor: u8,
+    pub rear_en: bool,
+    pub right_en: bool,
+    pub left_en: bool,
 }
 
 impl DriveTelemetry {
     pub fn new() -> Self {
         Self {
             vector: Vector2d{x:0.0,y:0.0},
-            rear_duty_cycle: 0,
-            rear_target_duty_cycle: 0,
-            yaw_duty_cycle: 0,
-            yaw_target_duty_cycle: 0,
-            yaw_active_motor: 0,
+            rear_en: false,
+            right_en: false,
+            left_en: false,
         }
     }
 }
@@ -31,11 +27,9 @@ impl super::Telemeter for DriveTelemetry {
         let drive = &hardware.drive;
         
         self.vector = drive.get_direction();
-        self.rear_duty_cycle = ( drive.get_rear_duty_cycle() * 100.0) as u8;
-        self.rear_target_duty_cycle = ( drive.get_rear_target_duty_cycle() * 100.0 ) as u8;
-        self.yaw_duty_cycle = ( drive.get_yaw_duty_cycle() * 100.0 ) as u8;
-        self.yaw_target_duty_cycle = ( drive.get_yaw_target_duty_cycle() * 100.0 ) as u8;
-        self.yaw_active_motor = drive.get_active_yaw_motor() as u8;
+        self.rear_en = drive.get_rear_state();
+        self.right_en = drive.get_right_state();
+        self.left_en = drive.get_left_state();
     }
     fn serialize(&self, buffer: &mut [u8; TELEMETRY_PACKET_SIZE]) -> u8 {
         let x_buf = self.vector.x.to_le_bytes();
@@ -51,11 +45,9 @@ impl super::Telemeter for DriveTelemetry {
         buffer[6] = y_buf[2];
         buffer[7] = y_buf[3];
 
-        buffer[8] = self.rear_duty_cycle;
-        buffer[9] = self.rear_target_duty_cycle;
-        buffer[10] = self.yaw_duty_cycle;
-        buffer[11] = self.yaw_target_duty_cycle;
-        buffer[12] = self.yaw_active_motor;
+        buffer[8] = buffer[8] << self.rear_en as u8;
+        buffer[8] = buffer[8] << self.right_en as u8;
+        buffer[8] = buffer[8] << self.left_en as u8;
 
         SERIALIZED_BUFFER_SIZE
     }

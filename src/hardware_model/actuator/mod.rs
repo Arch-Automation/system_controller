@@ -2,10 +2,10 @@ use {
     crate::{
         error::PeripheralInitError,
         traits::Tick,
-        command::commands::ActuatorCommand,
         config::hardware::actuator::ActuatorConfig,
     },
     rppal::gpio::{ OutputPin, Gpio },
+    common::commands::ActuatorCommand,
 };
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]

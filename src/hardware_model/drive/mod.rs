@@ -4,10 +4,10 @@ use motor_controller::MotorController;
 use crate::{
     traits::Tick,
     error::PeripheralInitError,
-    command::commands::DriveCommand,
     config::hardware::drive::DriveConfig,
     definitions::Vector2d,
 };
+use common::commands::DriveCommand;
 
 pub struct Drive {
     rear_motor: MotorController,
